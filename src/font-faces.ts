@@ -1,4 +1,4 @@
-import type { GlobalFontface, ExtendableGlobalFontface } from '@pandacss/types'
+import type { GlobalFontface } from '@pandacss/types'
 export const globalFontface: GlobalFontface = {
     // Example
     // fira: [

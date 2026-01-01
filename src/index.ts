@@ -1,23 +1,43 @@
 import { createPreset } from "./lib/preset-factory";
-import { preset } from "./preset";
+import { preset, createColorsPreset } from "./preset";
 
-/**
- * Example preset instance
- * This can be customized or removed when creating your own preset
- */
-export const examplePreset = preset;
+export const _slurpyb_preset_colorsPreset = preset;
 
-/**
- * Export the preset factory function
- */
-export { createPreset, preset };
-
-/**
- * Export types for convenience
- */
+// Preset exports
+export { createPreset, preset, createColorsPreset };
 export type { CreatePresetOptions, Preset } from "./lib/preset-factory";
 
-/**
- * Default export for convenience
- */
-export default preset;
+// Color generation utilities
+export {
+  // Radix color utilities
+  createRadixColors,
+  createColorTokens,
+  createToken,
+  createSemanticTokens,
+  baseColorTokens,
+  baseUISemanticTokens,
+  defaultRadixConfig,
+  // Rampensau color utilities
+  colorRamp,
+  createRampensauTokens,
+  colorRampToTokens,
+} from "./lib/colors/index.ts";
+
+// Color types
+export type {
+  ColorValue,
+  NamedColor,
+  ColorTokenResult,
+  RadixColorScale,
+  RadixPalette,
+  RadixColorsConfig,
+  CreateRadixTokensOptions,
+  HueOptions,
+  SaturationOptions,
+  LightnessOptions,
+  RampensauColorOptions,
+  RampensauColorsConfig,
+  PaletteColorsConfig,
+  ColorsConfig,
+  ColorPresetOptions,
+} from "./lib/colors/index.ts";

@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { preset } from '../preset'
+import { describe, it, expect } from 'vitest'
+import { preset, createColorsPreset } from '../preset'
 import { definePreset } from '@pandacss/dev'
 import type { Preset } from '@pandacss/types'
 
@@ -12,7 +12,7 @@ describe('preset', () => {
     })
 
     it('should have the correct preset name', () => {
-      expect(preset.name).toBe('name-here')
+      expect(preset.name).toBe('@slurpyb/preset-colors')
     })
 
     it('should have theme configuration', () => {
@@ -27,14 +27,6 @@ describe('preset', () => {
   })
 
   describe('theme.extend configuration', () => {
-    it('should include keyframes', () => {
-      expect(preset.theme?.extend).toHaveProperty('keyframes')
-    })
-
-    it('should include breakpoints', () => {
-      expect(preset.theme?.extend).toHaveProperty('breakpoints')
-    })
-
     it('should include tokens', () => {
       expect(preset.theme?.extend).toHaveProperty('tokens')
     })
@@ -43,129 +35,8 @@ describe('preset', () => {
       expect(preset.theme?.extend).toHaveProperty('semanticTokens')
     })
 
-    it('should include recipes', () => {
-      expect(preset.theme?.extend).toHaveProperty('recipes')
-    })
-
-    it('should include slotRecipes', () => {
-      expect(preset.theme?.extend).toHaveProperty('slotRecipes')
-    })
-
-    it('should include textStyles', () => {
-      expect(preset.theme?.extend).toHaveProperty('textStyles')
-    })
-
-    it('should include animationStyles', () => {
-      expect(preset.theme?.extend).toHaveProperty('animationStyles')
-    })
-
-    it('should include layerStyles', () => {
-      expect(preset.theme?.extend).toHaveProperty('layerStyles')
-    })
-
-    it('should include containerNames', () => {
-      expect(preset.theme?.extend).toHaveProperty('containerNames')
-    })
-
-    it('should include containerSizes', () => {
-      expect(preset.theme?.extend).toHaveProperty('containerSizes')
-    })
-  })
-
-  describe('conditions configuration', () => {
-    it('should have conditions property', () => {
-      expect(preset).toHaveProperty('conditions')
-    })
-
-    it('should have extend object in conditions', () => {
-      expect(preset.conditions).toBeDefined()
-      expect(preset.conditions).toHaveProperty('extend')
-    })
-
-    it('should accept custom conditions', () => {
-      expect(typeof preset.conditions?.extend).toBe('object')
-    })
-  })
-
-  describe('utilities configuration', () => {
-    it('should have utilities property', () => {
-      expect(preset).toHaveProperty('utilities')
-    })
-
-    it('should include spaceX utility', () => {
-      expect(preset.utilities).toHaveProperty('spaceX')
-    })
-
-    it('should include spaceY utility', () => {
-      expect(preset.utilities).toHaveProperty('spaceY')
-    })
-
-    it('should have valid utility definitions', () => {
-      const utilities = preset.utilities
-      expect(typeof utilities).toBe('object')
-    })
-  })
-
-  describe('patterns configuration', () => {
-    it('should have patterns property', () => {
-      expect(preset).toHaveProperty('patterns')
-    })
-
-    it('should be an object', () => {
-      expect(typeof preset.patterns).toBe('object')
-    })
-  })
-
-  describe('global configuration', () => {
-    it('should have globalVars property', () => {
-      expect(preset).toHaveProperty('globalVars')
-    })
-
     it('should have globalCss property', () => {
       expect(preset).toHaveProperty('globalCss')
-    })
-
-    it('should have globalFontface property', () => {
-      expect(preset).toHaveProperty('globalFontface')
-    })
-
-    it('should have valid globalVars configuration', () => {
-      expect(preset.globalVars).toBeDefined()
-    })
-
-    it('should have valid globalCss configuration', () => {
-      expect(preset.globalCss).toBeDefined()
-    })
-  })
-
-  describe('preset immutability', () => {
-    it('should not mutate when destructured', () => {
-      const { name, theme, conditions } = preset
-
-      expect(name).toBe(preset.name)
-      expect(theme).toBe(preset.theme)
-      expect(conditions).toBe(preset.conditions)
-    })
-
-    it('should create independent instances via definePreset', () => {
-      const customPreset = definePreset({
-        name: 'custom-preset',
-        theme: {
-          extend: {
-            tokens: {},
-          },
-        },
-      })
-
-      expect(customPreset).not.toBe(preset)
-      expect(customPreset.name).not.toBe(preset.name)
-    })
-
-    it('should maintain original values after spreading', () => {
-      const spreadPreset = { ...preset }
-
-      expect(spreadPreset.name).toBe(preset.name)
-      expect(spreadPreset.theme).toBe(preset.theme)
     })
   })
 
@@ -187,214 +58,157 @@ describe('preset', () => {
       expect(tokens).toHaveProperty('colors')
     })
 
-    it('should have spacing in tokens', () => {
-      const tokens = preset.theme?.extend?.tokens
-      expect(tokens).toHaveProperty('spacing')
-    })
-
-    it('should have sizes in tokens', () => {
-      const tokens = preset.theme?.extend?.tokens
-      expect(tokens).toHaveProperty('sizes')
+    it('should have base color tokens', () => {
+      const colors = preset.theme?.extend?.tokens?.colors
+      expect(colors).toHaveProperty('black')
+      expect(colors).toHaveProperty('white')
+      expect(colors).toHaveProperty('transparent')
+      expect(colors).toHaveProperty('current')
     })
   })
 
-  describe('recipe structure', () => {
-    it('should have recipes object', () => {
-      const recipes = preset.theme?.extend?.recipes
-      expect(recipes).toBeDefined()
-      expect(typeof recipes).toBe('object')
+  describe('preset immutability', () => {
+    it('should not mutate when destructured', () => {
+      const originalName = preset.name
+      const { name, theme, ...rest } = preset
+
+      expect(preset.name).toBe(originalName)
+      expect(name).toBe(originalName)
     })
 
-    it('should have slotRecipes object', () => {
-      const slotRecipes = preset.theme?.extend?.slotRecipes
-      expect(slotRecipes).toBeDefined()
-      expect(typeof slotRecipes).toBe('object')
-    })
-  })
+    it('should create independent instances via definePreset', () => {
+      const instance1 = definePreset({ ...preset })
+      const instance2 = definePreset({ ...preset })
 
-  describe('style structure', () => {
-    it('should have textStyles defined', () => {
-      const textStyles = preset.theme?.extend?.textStyles
-      expect(textStyles).toBeDefined()
-    })
-
-    it('should have layerStyles defined', () => {
-      const layerStyles = preset.theme?.extend?.layerStyles
-      expect(layerStyles).toBeDefined()
-    })
-
-    it('should have animationStyles defined', () => {
-      const animationStyles = preset.theme?.extend?.animationStyles
-      expect(animationStyles).toBeDefined()
+      expect(instance1).not.toBe(instance2)
+      expect(instance1.name).toBe(instance2.name)
     })
   })
 
-  describe('breakpoints configuration', () => {
-    it('should have breakpoints defined', () => {
-      const breakpoints = preset.theme?.extend?.breakpoints
-      expect(breakpoints).toBeDefined()
+  describe('createColorsPreset', () => {
+    it('should create a preset with default configuration', () => {
+      const colorsPreset = createColorsPreset()
+
+      expect(colorsPreset).toBeDefined()
+      expect(colorsPreset).toHaveProperty('name')
+      expect(colorsPreset.name).toBe('@slurpyb/preset-colors')
     })
 
-    it('should have valid breakpoint values', () => {
-      const breakpoints = preset.theme?.extend?.breakpoints
-      expect(typeof breakpoints).toBe('object')
-    })
-  })
-
-  describe('container configuration', () => {
-    it('should have containerNames defined', () => {
-      const containerNames = preset.theme?.extend?.containerNames
-      expect(containerNames).toBeDefined()
-    })
-
-    it('should have containerSizes defined', () => {
-      const containerSizes = preset.theme?.extend?.containerSizes
-      expect(containerSizes).toBeDefined()
-    })
-
-    it('should have valid container configuration', () => {
-      const containerNames = preset.theme?.extend?.containerNames
-      const containerSizes = preset.theme?.extend?.containerSizes
-
-      expect(typeof containerNames).toBe('object')
-      expect(typeof containerSizes).toBe('object')
-    })
-  })
-
-  describe('keyframes configuration', () => {
-    it('should have keyframes defined', () => {
-      const keyframes = preset.theme?.extend?.keyframes
-      expect(keyframes).toBeDefined()
-    })
-
-    it('should have valid keyframes structure', () => {
-      const keyframes = preset.theme?.extend?.keyframes
-      expect(typeof keyframes).toBe('object')
-    })
-  })
-
-  describe('preset validation', () => {
-    it('should be usable in a Panda config', () => {
-      // This validates that the preset conforms to Panda's type requirements
-      const mockConfig = {
-        presets: [preset],
-      }
-
-      expect(mockConfig.presets).toHaveLength(1)
-      expect(mockConfig.presets[0]).toBe(preset)
-    })
-
-    it('should have all required top-level properties', () => {
-      expect(preset).toHaveProperty('name')
-      expect(preset).toHaveProperty('theme')
-      expect(preset).toHaveProperty('conditions')
-      expect(preset).toHaveProperty('utilities')
-      expect(preset).toHaveProperty('patterns')
-      expect(preset).toHaveProperty('globalVars')
-      expect(preset).toHaveProperty('globalCss')
-      expect(preset).toHaveProperty('globalFontface')
-    })
-
-    it('should not have undefined critical properties', () => {
-      expect(preset.name).not.toBeUndefined()
-      expect(preset.theme).not.toBeUndefined()
-      expect(preset.theme?.extend).not.toBeUndefined()
-    })
-  })
-
-  describe('type safety', () => {
-    it('should conform to Preset type', () => {
-      // TypeScript compile-time check
-      const testPreset: Preset = preset
-      expect(testPreset).toBeDefined()
-    })
-
-    it('should have correct name type', () => {
-      expect(typeof preset.name).toBe('string')
-    })
-
-    it('should have correct theme type', () => {
-      expect(preset.theme).toBeDefined()
-      expect(typeof preset.theme).toBe('object')
-    })
-  })
-
-  describe('edge cases', () => {
-    it('should handle empty extend gracefully', () => {
-      const minimalPreset = definePreset({
-        name: 'minimal',
-        theme: {
-          extend: {},
-        },
+    it('should create a preset with custom accent color', () => {
+      const colorsPreset = createColorsPreset({
+        accentColor: { name: 'brand', light: '#3b82f6', dark: '#60a5fa' },
       })
 
-      expect(minimalPreset).toBeDefined()
-      expect(minimalPreset.theme?.extend).toEqual({})
+      expect(colorsPreset).toBeDefined()
+      expect(colorsPreset.theme?.extend?.tokens?.colors).toHaveProperty('brand')
     })
 
-    it('should handle preset without utilities', () => {
-      const noUtilitiesPreset = definePreset({
-        name: 'no-utilities',
-        theme: {
-          extend: {},
-        },
+    it('should create a preset with custom gray color', () => {
+      const colorsPreset = createColorsPreset({
+        grayColor: { name: 'neutral', light: '#6b7280', dark: '#9ca3af' },
       })
 
-      expect(noUtilitiesPreset).toBeDefined()
+      expect(colorsPreset).toBeDefined()
+      expect(colorsPreset.theme?.extend?.tokens?.colors).toHaveProperty('gray')
     })
 
-    it('should handle preset without patterns', () => {
-      const noPatternsPreset = definePreset({
-        name: 'no-patterns',
-        theme: {
-          extend: {},
-        },
+    it('should create a preset with custom background color', () => {
+      const colorsPreset = createColorsPreset({
+        backgroundColor: { name: 'surface', light: '#fafafa', dark: '#0a0a0a' },
       })
 
-      expect(noPatternsPreset).toBeDefined()
+      expect(colorsPreset).toBeDefined()
+      expect(colorsPreset.theme?.extend?.tokens?.colors).toHaveProperty('surface')
+    })
+
+    it('should include semantic tokens with light/dark mode support', () => {
+      const colorsPreset = createColorsPreset()
+      const semanticColors = colorsPreset.theme?.extend?.semanticTokens?.colors
+
+      expect(semanticColors).toBeDefined()
+      expect(semanticColors).toHaveProperty('bg')
+      expect(semanticColors).toHaveProperty('fg')
+      expect(semanticColors).toHaveProperty('border')
+    })
+
+    it('should generate 12-step color scale for accent', () => {
+      const colorsPreset = createColorsPreset({
+        accentColor: { name: 'primary', light: '#6366f1', dark: '#818cf8' },
+      })
+
+      const primaryColors = colorsPreset.theme?.extend?.tokens?.colors?.primary as Record<string, unknown>
+      expect(primaryColors).toBeDefined()
+      expect(primaryColors).toHaveProperty('light')
+      expect(primaryColors).toHaveProperty('dark')
+
+      const lightScale = primaryColors.light as Record<string, unknown>
+      expect(lightScale).toHaveProperty('1')
+      expect(lightScale).toHaveProperty('12')
+      expect(lightScale).toHaveProperty('a1')
+      expect(lightScale).toHaveProperty('a12')
+    })
+
+    it('should generate semantic tokens for custom accent', () => {
+      const colorsPreset = createColorsPreset({
+        accentColor: { name: 'brand', light: '#3b82f6', dark: '#60a5fa' },
+      })
+
+      const semanticColors = colorsPreset.theme?.extend?.semanticTokens?.colors
+      expect(semanticColors).toHaveProperty('brand')
     })
   })
 
   describe('integration scenarios', () => {
-    it('should work with multiple presets', () => {
+    it('should work with PandaCSS defineConfig', () => {
+      const config = {
+        presets: [preset],
+        include: ['./src/**/*.{ts,tsx}'],
+        outdir: 'styled-system',
+      }
+
+      expect(config.presets).toHaveLength(1)
+      expect(config.presets[0].name).toBe('@slurpyb/preset-colors')
+    })
+
+    it('should work alongside other presets', () => {
       const customPreset = definePreset({
         name: 'custom',
         theme: {
           extend: {
-            tokens: {},
+            tokens: {
+              colors: {
+                custom: { value: '#ff0000' },
+              },
+            },
           },
         },
       })
 
       const config = {
         presets: [preset, customPreset],
+        include: ['./src/**/*.{ts,tsx}'],
       }
 
       expect(config.presets).toHaveLength(2)
-      expect(config.presets[0].name).toBe('name-here')
+      expect(config.presets[0].name).toBe('@slurpyb/preset-colors')
       expect(config.presets[1].name).toBe('custom')
     })
 
-    it('should allow extending the preset', () => {
-      const extendedPreset = definePreset({
-        ...preset,
-        name: 'extended-preset',
+    it('should work with createColorsPreset factory', () => {
+      const myPreset = createColorsPreset({
+        accentColor: { name: 'brand', light: '#6366f1', dark: '#818cf8' },
+        grayColor: { name: 'slate', light: '#64748b', dark: '#94a3b8' },
+        backgroundColor: { name: 'canvas', light: '#ffffff', dark: '#0a0a0a' },
       })
 
-      expect(extendedPreset.name).toBe('extended-preset')
-      expect(extendedPreset.theme).toEqual(preset.theme)
-    })
-
-    it('should preserve all properties when spreading', () => {
-      const clonedPreset = {
-        ...preset,
-        name: 'cloned',
+      const config = {
+        presets: [myPreset],
+        include: ['./src/**/*.{ts,tsx}'],
       }
 
-      expect(clonedPreset.theme).toBe(preset.theme)
-      expect(clonedPreset.conditions).toBe(preset.conditions)
-      expect(clonedPreset.utilities).toBe(preset.utilities)
-      expect(clonedPreset.patterns).toBe(preset.patterns)
+      expect(config.presets[0].theme?.extend?.tokens?.colors).toHaveProperty('brand')
+      expect(config.presets[0].theme?.extend?.tokens?.colors).toHaveProperty('gray')
+      expect(config.presets[0].theme?.extend?.tokens?.colors).toHaveProperty('canvas')
     })
   })
 })

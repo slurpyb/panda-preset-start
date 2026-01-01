@@ -148,9 +148,9 @@ export interface PresetOptions<
  * Extended preset configuration with all options
  * @template TOptions - Custom preset options type
  */
-export interface CreatePresetOptions<
+export type CreatePresetOptions<
   TOptions extends PresetOptions = PresetOptions
-> extends TOptions {
+> = TOptions & {
   /**
    * The unique name of the preset (should be npm package name)
    * @example "@myorg/panda-preset-awesome"
@@ -161,7 +161,7 @@ export interface CreatePresetOptions<
    * Optional description of what the preset provides
    */
   description?: string;
-}
+};
 
 // ============================================================================
 // Token Helper Types
@@ -823,7 +823,7 @@ export type RecursivePartial<T> = {
 /**
  * Type guard to check if a value is a valid token
  */
-export function isToken(value: unknown): value is Token {
+export function isToken(value: unknown): value is Token<string> {
   return (
     typeof value === "object" &&
     value !== null &&

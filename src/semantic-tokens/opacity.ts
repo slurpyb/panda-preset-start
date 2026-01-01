@@ -1,6 +1,4 @@
-import { defineSemanticTokens } from '@pandacss/dev'
-
-import type { Tokens } from '@pandacss/dev'
+import { defineSemanticTokens, type SemanticTokens } from '@pandacss/dev'
 
 /**
  * Opacity tokens.

@@ -1,7 +1,7 @@
 {
-  "name": "@slurpyb/panda-preset-start",
+  "name": "@slurpyb/preset-colors",
   "version": "1.0.0",
-  "description": "PandaCSS Preset Boilerplate",
+  "description": "Beautiful color palette generators for your website",
   "author": "Jordan Sweeting <slurpyb@fastmail.com>",
   "type": "module",
   "main": "dist/preset.cjs",
@@ -21,7 +21,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "panda-preset": "./dist/cli/index.mjs"
+    "panda-preset": "./dist/cli/index.js"
   },
   "files": [
     "dist"
@@ -47,7 +47,11 @@
   "packageManager": "pnpm@10.12.1",
   "dependencies": {
     "@clack/prompts": "^0.11.0",
-    "commander": "^14.0.2"
+    "colorjs.io": "^0.5.2",
+    "commander": "^14.0.2",
+    "radix-theme-generator": "^0.1.1",
+    "rampensau": "^2.1.0",
+    "remeda": "^2.23.0"
   },
   "devDependencies": {
     "@pandacss/dev": "^1.4.1",
