@@ -40,6 +40,13 @@ coverage/
 styled-system/
 
 
+
+# Removed Windows wrapper files per user request
+hive-mind-prompt-*.txt
+.claude
+tmp
+CLAUDE.md
+
 # Claude Flow generated files
 .claude/settings.local.json
 .mcp.json
@@ -66,6 +73,3 @@ coordination/orchestration/*
 claude-flow
 # Removed Windows wrapper files per user request
 hive-mind-prompt-*.txt
-.claude
-tmp
-CLAUDE.md

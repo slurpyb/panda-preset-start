@@ -1,43 +1,46 @@
 import { createPreset } from "./lib/preset-factory";
-import { preset, createColorsPreset } from "./preset";
+import { preset } from "./preset";
 
-export const _slurpyb_preset_colorsPreset = preset;
+// Default preset export
+export const _slurpyb_preset_utopiaPreset = preset;
 
-// Preset exports
-export { createPreset, preset, createColorsPreset };
-export type { CreatePresetOptions, Preset } from "./lib/preset-factory";
+// Main exports
+export { createPreset, preset };
+export type { CreatePresetOptions, Preset, UtopiaPresetConfig } from "./lib/preset-factory";
 
-// Color generation utilities
+// Utopia calculation utilities (for advanced usage)
 export {
-  // Radix color utilities
-  createRadixColors,
-  createColorTokens,
-  createToken,
-  createSemanticTokens,
-  baseColorTokens,
-  baseUISemanticTokens,
-  defaultRadixConfig,
-  // Rampensau color utilities
-  colorRamp,
-  createRampensauTokens,
-  colorRampToTokens,
-} from "./lib/colors/index.ts";
+  // Core calculation functions
+  calculateClamp,
+  calculateClamps,
+  calculateTypeScale,
+  calculateSpaceScale,
+  checkWCAG,
 
-// Color types
+  // Token generators
+  generateSpacingTokens,
+  generateFontSizeTokens,
+  getSpaceScale,
+  getTypeScale,
+
+  // Helper utilities
+  roundValue,
+  getRelativeUnit,
+
+  // Default configuration
+  defaultUtopiaConfig,
+} from "./lib/utopia";
+
+// Utopia types
 export type {
-  ColorValue,
-  NamedColor,
-  ColorTokenResult,
-  RadixColorScale,
-  RadixPalette,
-  RadixColorsConfig,
-  CreateRadixTokensOptions,
-  HueOptions,
-  SaturationOptions,
-  LightnessOptions,
-  RampensauColorOptions,
-  RampensauColorsConfig,
-  PaletteColorsConfig,
-  ColorsConfig,
-  ColorPresetOptions,
-} from "./lib/colors/index.ts";
+  UtopiaRelativeTo,
+  UtopiaLabelStyle,
+  UtopiaTypeConfig,
+  UtopiaStep,
+  UtopiaSpaceConfig,
+  UtopiaSize,
+  UtopiaSpaceScale,
+  UtopiaClampsConfig,
+  UtopiaClampConfig,
+  UtopiaClamp,
+} from "./lib/utopia";

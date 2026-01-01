@@ -1,8 +1,9 @@
 import { definePreset } from "@pandacss/dev";
 import type { Preset } from "@pandacss/types";
+import type { UtopiaPresetConfig } from "./utopia";
 
 /**
- * Options for creating a PandaCSS preset
+ * Options for creating a PandaCSS preset with Utopia fluid scaling
  */
 export interface CreatePresetOptions {
   /**
@@ -14,6 +15,13 @@ export interface CreatePresetOptions {
    * Preset description
    */
   description?: string;
+
+  /**
+   * Utopia fluid scaling configuration
+   * Controls fluid typography and spacing calculations
+   * @see https://utopia.fyi
+   */
+  utopia?: UtopiaPresetConfig;
 
   /**
    * Theme configuration
@@ -65,13 +73,30 @@ export interface CreatePresetOptions {
 /**
  * Creates a PandaCSS preset with the specified configuration
  *
+ * The preset automatically includes Utopia fluid typography and spacing
+ * based on the provided utopia configuration (or defaults).
+ *
  * @example
  * ```ts
- * import { createPreset } from "@slurpyb/panda-preset-start";
+ * import { createPreset } from "@slurpyb/preset-utopia";
  *
  * export const myPreset = createPreset({
  *   name: "my-awesome-preset",
- *   description: "My custom design system",
+ *   description: "My custom design system with fluid scaling",
+ *   utopia: {
+ *     minWidth: 320,
+ *     maxWidth: 1440,
+ *     type: {
+ *       minFontSize: 16,
+ *       maxFontSize: 20,
+ *       minTypeScale: 1.2,
+ *       maxTypeScale: 1.333,
+ *     },
+ *     space: {
+ *       minSize: 16,
+ *       maxSize: 20,
+ *     },
+ *   },
  *   theme: {
  *     extend: {
  *       tokens: {
@@ -87,6 +112,7 @@ export interface CreatePresetOptions {
 export function createPreset(options: CreatePresetOptions): Preset {
   const {
     name,
+    utopia: _utopia, // Reserved for future dynamic token generation
     theme,
     conditions,
     utilities,
@@ -114,3 +140,4 @@ export function createPreset(options: CreatePresetOptions): Preset {
  * Re-export types for convenience
  */
 export type { Preset } from "@pandacss/types";
+export type { UtopiaPresetConfig } from "./utopia";

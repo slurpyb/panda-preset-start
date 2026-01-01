@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { preset, createColorsPreset } from '../preset'
+import { preset, createPreset } from '../index'
 import { definePreset } from '@pandacss/dev'
-import type { Preset } from '@pandacss/types'
 
 describe('preset', () => {
   describe('preset structure', () => {
@@ -12,7 +11,7 @@ describe('preset', () => {
     })
 
     it('should have the correct preset name', () => {
-      expect(preset.name).toBe('@slurpyb/preset-colors')
+      expect(preset.name).toBe('@slurpyb/preset-utopia')
     })
 
     it('should have theme configuration', () => {
@@ -65,6 +64,73 @@ describe('preset', () => {
       expect(colors).toHaveProperty('transparent')
       expect(colors).toHaveProperty('current')
     })
+
+    it('should have fluid spacing tokens', () => {
+      const spacing = preset.theme?.extend?.tokens?.spacing
+      expect(spacing).toBeDefined()
+      // Utopia generates these sizes
+      expect(spacing).toHaveProperty('s')
+      expect(spacing).toHaveProperty('m')
+      expect(spacing).toHaveProperty('l')
+    })
+
+    it('should have fluid font size tokens', () => {
+      const fontSizes = preset.theme?.extend?.tokens?.fontSizes
+      expect(fontSizes).toBeDefined()
+      // Tailwind-style labels
+      expect(fontSizes).toHaveProperty('base')
+      expect(fontSizes).toHaveProperty('lg')
+      expect(fontSizes).toHaveProperty('xl')
+    })
+  })
+
+  describe('utopia fluid tokens', () => {
+    it('should have spacing tokens with clamp values', () => {
+      const spacing = preset.theme?.extend?.tokens?.spacing as Record<string, { value: string }>
+      expect(spacing.s.value).toContain('clamp(')
+      expect(spacing.m.value).toContain('clamp(')
+      expect(spacing.l.value).toContain('clamp(')
+    })
+
+    it('should have font size tokens with clamp values', () => {
+      const fontSizes = preset.theme?.extend?.tokens?.fontSizes as Record<string, { value: string }>
+      expect(fontSizes.base.value).toContain('clamp(')
+      expect(fontSizes.lg.value).toContain('clamp(')
+      expect(fontSizes.xl.value).toContain('clamp(')
+    })
+
+    it('should have one-up pairs in spacing', () => {
+      const spacing = preset.theme?.extend?.tokens?.spacing as Record<string, { value: string }>
+      // One-up pairs like s-m, m-l, etc.
+      expect(spacing['s-m']).toBeDefined()
+      expect(spacing['m-l']).toBeDefined()
+    })
+
+    it('should have negative step sizes in spacing', () => {
+      const spacing = preset.theme?.extend?.tokens?.spacing as Record<string, { value: string }>
+      expect(spacing.xs).toBeDefined()
+      expect(spacing['2xs']).toBeDefined()
+    })
+
+    it('should have positive step sizes in spacing', () => {
+      const spacing = preset.theme?.extend?.tokens?.spacing as Record<string, { value: string }>
+      expect(spacing.xl).toBeDefined()
+      expect(spacing['2xl']).toBeDefined()
+      expect(spacing['3xl']).toBeDefined()
+    })
+
+    it('should have negative step sizes in font sizes', () => {
+      const fontSizes = preset.theme?.extend?.tokens?.fontSizes as Record<string, { value: string }>
+      expect(fontSizes.sm).toBeDefined()
+      expect(fontSizes.xs).toBeDefined()
+    })
+
+    it('should have positive step sizes in font sizes', () => {
+      const fontSizes = preset.theme?.extend?.tokens?.fontSizes as Record<string, { value: string }>
+      expect(fontSizes['2xl']).toBeDefined()
+      expect(fontSizes['3xl']).toBeDefined()
+      expect(fontSizes['4xl']).toBeDefined()
+    })
   })
 
   describe('preset immutability', () => {
@@ -85,76 +151,48 @@ describe('preset', () => {
     })
   })
 
-  describe('createColorsPreset', () => {
-    it('should create a preset with default configuration', () => {
-      const colorsPreset = createColorsPreset()
-
-      expect(colorsPreset).toBeDefined()
-      expect(colorsPreset).toHaveProperty('name')
-      expect(colorsPreset.name).toBe('@slurpyb/preset-colors')
-    })
-
-    it('should create a preset with custom accent color', () => {
-      const colorsPreset = createColorsPreset({
-        accentColor: { name: 'brand', light: '#3b82f6', dark: '#60a5fa' },
+  describe('createPreset factory', () => {
+    it('should create a preset with custom name', () => {
+      const customPreset = createPreset({
+        name: 'my-custom-preset',
       })
 
-      expect(colorsPreset).toBeDefined()
-      expect(colorsPreset.theme?.extend?.tokens?.colors).toHaveProperty('brand')
+      expect(customPreset).toBeDefined()
+      expect(customPreset.name).toBe('my-custom-preset')
     })
 
-    it('should create a preset with custom gray color', () => {
-      const colorsPreset = createColorsPreset({
-        grayColor: { name: 'neutral', light: '#6b7280', dark: '#9ca3af' },
+    it('should accept utopia configuration', () => {
+      const customPreset = createPreset({
+        name: 'custom-utopia-preset',
+        utopia: {
+          minWidth: 400,
+          maxWidth: 1600,
+          type: {
+            minFontSize: 16,
+            maxFontSize: 22,
+          },
+        },
       })
 
-      expect(colorsPreset).toBeDefined()
-      expect(colorsPreset.theme?.extend?.tokens?.colors).toHaveProperty('gray')
+      expect(customPreset).toBeDefined()
+      expect(customPreset.name).toBe('custom-utopia-preset')
     })
 
-    it('should create a preset with custom background color', () => {
-      const colorsPreset = createColorsPreset({
-        backgroundColor: { name: 'surface', light: '#fafafa', dark: '#0a0a0a' },
+    it('should accept theme configuration', () => {
+      const customPreset = createPreset({
+        name: 'themed-preset',
+        theme: {
+          extend: {
+            tokens: {
+              colors: {
+                brand: { value: '#6366f1' },
+              },
+            },
+          },
+        },
       })
 
-      expect(colorsPreset).toBeDefined()
-      expect(colorsPreset.theme?.extend?.tokens?.colors).toHaveProperty('surface')
-    })
-
-    it('should include semantic tokens with light/dark mode support', () => {
-      const colorsPreset = createColorsPreset()
-      const semanticColors = colorsPreset.theme?.extend?.semanticTokens?.colors
-
-      expect(semanticColors).toBeDefined()
-      expect(semanticColors).toHaveProperty('bg')
-      expect(semanticColors).toHaveProperty('fg')
-      expect(semanticColors).toHaveProperty('border')
-    })
-
-    it('should generate 12-step color scale for accent', () => {
-      const colorsPreset = createColorsPreset({
-        accentColor: { name: 'primary', light: '#6366f1', dark: '#818cf8' },
-      })
-
-      const primaryColors = colorsPreset.theme?.extend?.tokens?.colors?.primary as Record<string, unknown>
-      expect(primaryColors).toBeDefined()
-      expect(primaryColors).toHaveProperty('light')
-      expect(primaryColors).toHaveProperty('dark')
-
-      const lightScale = primaryColors.light as Record<string, unknown>
-      expect(lightScale).toHaveProperty('1')
-      expect(lightScale).toHaveProperty('12')
-      expect(lightScale).toHaveProperty('a1')
-      expect(lightScale).toHaveProperty('a12')
-    })
-
-    it('should generate semantic tokens for custom accent', () => {
-      const colorsPreset = createColorsPreset({
-        accentColor: { name: 'brand', light: '#3b82f6', dark: '#60a5fa' },
-      })
-
-      const semanticColors = colorsPreset.theme?.extend?.semanticTokens?.colors
-      expect(semanticColors).toHaveProperty('brand')
+      expect(customPreset.theme?.extend?.tokens?.colors).toHaveProperty('brand')
     })
   })
 
@@ -167,7 +205,7 @@ describe('preset', () => {
       }
 
       expect(config.presets).toHaveLength(1)
-      expect(config.presets[0].name).toBe('@slurpyb/preset-colors')
+      expect(config.presets[0].name).toBe('@slurpyb/preset-utopia')
     })
 
     it('should work alongside other presets', () => {
@@ -190,15 +228,26 @@ describe('preset', () => {
       }
 
       expect(config.presets).toHaveLength(2)
-      expect(config.presets[0].name).toBe('@slurpyb/preset-colors')
+      expect(config.presets[0].name).toBe('@slurpyb/preset-utopia')
       expect(config.presets[1].name).toBe('custom')
     })
 
-    it('should work with createColorsPreset factory', () => {
-      const myPreset = createColorsPreset({
-        accentColor: { name: 'brand', light: '#6366f1', dark: '#818cf8' },
-        grayColor: { name: 'slate', light: '#64748b', dark: '#94a3b8' },
-        backgroundColor: { name: 'canvas', light: '#ffffff', dark: '#0a0a0a' },
+    it('should work with createPreset factory', () => {
+      const myPreset = createPreset({
+        name: 'my-design-system',
+        utopia: {
+          minWidth: 320,
+          maxWidth: 1440,
+        },
+        theme: {
+          extend: {
+            tokens: {
+              colors: {
+                brand: { value: '#6366f1' },
+              },
+            },
+          },
+        },
       })
 
       const config = {
@@ -206,9 +255,8 @@ describe('preset', () => {
         include: ['./src/**/*.{ts,tsx}'],
       }
 
+      expect(config.presets[0].name).toBe('my-design-system')
       expect(config.presets[0].theme?.extend?.tokens?.colors).toHaveProperty('brand')
-      expect(config.presets[0].theme?.extend?.tokens?.colors).toHaveProperty('gray')
-      expect(config.presets[0].theme?.extend?.tokens?.colors).toHaveProperty('canvas')
     })
   })
 })

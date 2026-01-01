@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { preset, createColorsPreset } from '../preset'
+import { preset, createPreset } from '../index'
 import { definePreset } from '@pandacss/dev'
 import * as tokens from '../tokens/index'
 import * as semanticTokens from '../semantic-tokens/index'
@@ -9,12 +9,20 @@ import {
   createRampensauTokens,
   defaultRadixConfig,
 } from '../lib/colors/index'
+import {
+  calculateClamp,
+  calculateSpaceScale,
+  calculateTypeScale,
+  generateSpacingTokens,
+  generateFontSizeTokens,
+  defaultUtopiaConfig,
+} from '../lib/utopia/index'
 
 describe('Integration tests', () => {
   describe('Preset integration', () => {
     it('should integrate all modules correctly', () => {
       expect(preset).toBeDefined()
-      expect(preset.name).toBe('@slurpyb/preset-colors')
+      expect(preset.name).toBe('@slurpyb/preset-utopia')
       expect(preset.theme).toBeDefined()
     })
 
@@ -28,6 +36,22 @@ describe('Integration tests', () => {
       const presetSemanticTokens = preset.theme?.extend?.semanticTokens
 
       expect(presetSemanticTokens).toHaveProperty('colors')
+    })
+
+    it('should include fluid spacing tokens', () => {
+      const presetTokens = preset.theme?.extend?.tokens
+
+      expect(presetTokens).toHaveProperty('spacing')
+      const spacing = presetTokens?.spacing as Record<string, { value: string }>
+      expect(spacing.s.value).toContain('clamp(')
+    })
+
+    it('should include fluid font size tokens', () => {
+      const presetTokens = preset.theme?.extend?.tokens
+
+      expect(presetTokens).toHaveProperty('fontSizes')
+      const fontSizes = presetTokens?.fontSizes as Record<string, { value: string }>
+      expect(fontSizes.base.value).toContain('clamp(')
     })
   })
 
@@ -130,40 +154,67 @@ describe('Integration tests', () => {
     })
   })
 
-  describe('createColorsPreset integration', () => {
-    it('should create a complete color system', () => {
-      const colorsPreset = createColorsPreset({
-        accentColor: { name: 'primary', light: '#3b82f6', dark: '#60a5fa' },
-        grayColor: { name: 'neutral', light: '#6b7280', dark: '#9ca3af' },
-        backgroundColor: { name: 'surface', light: '#fafafa', dark: '#0a0a0a' },
-      })
+  describe('Utopia integration', () => {
+    it('should generate fluid spacing tokens', () => {
+      const spacing = generateSpacingTokens()
 
-      const colors = colorsPreset.theme?.extend?.tokens?.colors
-      expect(colors).toHaveProperty('primary')
-      expect(colors).toHaveProperty('gray')
-      expect(colors).toHaveProperty('surface')
-      expect(colors).toHaveProperty('black')
-      expect(colors).toHaveProperty('white')
+      expect(spacing).toBeDefined()
+      expect(typeof spacing).toBe('object')
     })
 
-    it('should include UI semantic tokens', () => {
-      const colorsPreset = createColorsPreset()
-      const semanticColors = colorsPreset.theme?.extend?.semanticTokens?.colors
+    it('should generate fluid font size tokens', () => {
+      const fontSizes = generateFontSizeTokens()
 
-      expect(semanticColors).toHaveProperty('bg')
-      expect(semanticColors?.bg).toHaveProperty('canvas')
-      expect(semanticColors?.bg).toHaveProperty('default')
-      expect(semanticColors?.bg).toHaveProperty('subtle')
-      expect(semanticColors?.bg).toHaveProperty('muted')
+      expect(fontSizes).toBeDefined()
+      expect(typeof fontSizes).toBe('object')
+    })
 
-      expect(semanticColors).toHaveProperty('fg')
-      expect(semanticColors?.fg).toHaveProperty('default')
-      expect(semanticColors?.fg).toHaveProperty('muted')
-      expect(semanticColors?.fg).toHaveProperty('subtle')
+    it('should calculate clamp values', () => {
+      const clamp = calculateClamp({
+        minWidth: 320,
+        maxWidth: 1240,
+        minSize: 16,
+        maxSize: 32,
+      })
 
-      expect(semanticColors).toHaveProperty('border')
-      expect(semanticColors?.border).toHaveProperty('default')
-      expect(semanticColors?.border).toHaveProperty('muted')
+      expect(clamp).toContain('clamp(')
+      expect(clamp).toContain('rem')
+      expect(clamp).toContain('vw')
+    })
+
+    it('should calculate space scale', () => {
+      const scale = calculateSpaceScale({
+        minWidth: 320,
+        maxWidth: 1240,
+        minSize: 18,
+        maxSize: 20,
+        positiveSteps: [1.5, 2, 3],
+        negativeSteps: [0.75, 0.5],
+      })
+
+      expect(scale.sizes).toHaveLength(6) // 3 positive + 1 base + 2 negative
+      expect(scale.oneUpPairs).toBeDefined()
+    })
+
+    it('should calculate type scale', () => {
+      const scale = calculateTypeScale({
+        minWidth: 320,
+        maxWidth: 1240,
+        minFontSize: 18,
+        maxFontSize: 20,
+        minTypeScale: 1.2,
+        maxTypeScale: 1.25,
+        positiveSteps: 3,
+        negativeSteps: 2,
+      })
+
+      expect(scale).toHaveLength(6) // 3 positive + 1 base + 2 negative
+    })
+
+    it('should have sensible default configuration', () => {
+      expect(defaultUtopiaConfig.minWidth).toBe(320)
+      expect(defaultUtopiaConfig.maxWidth).toBe(1240)
+      expect(defaultUtopiaConfig.type.labelStyle).toBe('tailwind')
     })
   })
 
@@ -186,22 +237,37 @@ describe('Integration tests', () => {
 
   describe('Runtime behavior', () => {
     it('should not throw during preset creation', () => {
-      expect(() => createColorsPreset()).not.toThrow()
+      expect(() => createPreset({ name: 'test' })).not.toThrow()
     })
 
-    it('should not throw with custom configuration', () => {
+    it('should not throw with custom Utopia configuration', () => {
       expect(() =>
-        createColorsPreset({
-          accentColor: { name: 'brand', light: '#ff0000', dark: '#ff5555' },
+        createPreset({
+          name: 'test',
+          utopia: {
+            minWidth: 400,
+            maxWidth: 1600,
+            type: {
+              minFontSize: 16,
+              maxFontSize: 22,
+            },
+          },
         })
       ).not.toThrow()
     })
 
-    it('should produce consistent output', () => {
-      const preset1 = createColorsPreset()
-      const preset2 = createColorsPreset()
+    it('should produce consistent token output', () => {
+      const tokens1 = generateSpacingTokens()
+      const tokens2 = generateSpacingTokens()
 
-      expect(JSON.stringify(preset1)).toBe(JSON.stringify(preset2))
+      expect(JSON.stringify(tokens1)).toBe(JSON.stringify(tokens2))
+    })
+
+    it('should produce consistent type scale output', () => {
+      const scale1 = generateFontSizeTokens()
+      const scale2 = generateFontSizeTokens()
+
+      expect(JSON.stringify(scale1)).toBe(JSON.stringify(scale2))
     })
   })
 })

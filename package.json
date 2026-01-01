@@ -1,7 +1,7 @@
 {
-  "name": "@slurpyb/preset-colors",
+  "name": "@slurpyb/preset-utopia",
   "version": "1.0.0",
-  "description": "Beautiful color palette generators for your website",
+  "description": "Utopia fluid spacing system for panda-css",
   "author": "Jordan Sweeting <slurpyb@fastmail.com>",
   "type": "module",
   "main": "dist/preset.cjs",
