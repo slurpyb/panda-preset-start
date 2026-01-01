@@ -1,0 +1,74 @@
+{
+  "name": "@slurpyb/panda-preset-start",
+  "version": "1.0.0",
+  "description": "PandaCSS Preset Boilerplate",
+  "author": "Jordan Sweeting <slurpyb@fastmail.com>",
+  "type": "module",
+  "main": "dist/preset.cjs",
+  "module": "dist/preset.mjs",
+  "types": "dist/preset.d.mts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/preset.d.mts",
+      "require": "./dist/preset.cjs",
+      "import": {
+        "types": "./dist/preset.d.mts",
+        "default": "./dist/preset.mjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "panda-preset": "./dist/cli/index.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc",
+    "cli": "tsx src/cli/index.ts",
+    "clean": "rm -rf node_modules dist"
+  },
+  "keywords": [
+    "pandacss",
+    "preset",
+    "css-in-js",
+    "design-system"
+  ],
+  "license": "MIT",
+  "packageManager": "pnpm@10.12.1",
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "commander": "^14.0.2"
+  },
+  "devDependencies": {
+    "@pandacss/dev": "^1.4.1",
+    "@pandacss/types": "^1.4.1",
+    "@types/node": "^24.7.2",
+    "@vitest/ui": "^3.2.4",
+    "tsup": "^8.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "peerDependencies": {
+    "@pandacss/dev": ">=1.0.0",
+    "@pandacss/types": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@pandacss/dev": {
+      "optional": true
+    },
+    "@pandacss/types": {
+      "optional": true
+    }
+  }
+}
